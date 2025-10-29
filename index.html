@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eşleştirme Oyunu - Kaplumbağa ile Öğren</title>
+    <style>
+        /* Genel Stil Ayarları */
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            /* ARKA PLAN GÖRSELİ BURADA TANIMLANDI */
+            background-image: url("uploaded:4162773.jpg-17ca927e-2ad3-4243-9490-53a5cfb4d7d1");
+            background-position: center center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        .game-container {
+            background: transparent;
+            border: none;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: none;
+            width: min(95vw, 1800px);
+            height: min(90vh, 900px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 1200px) {
+            .game-container {
+                width: 98vw;
+                height: 95vh;
+                padding: 1.5rem;
+                gap: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                flex-direction: column;
+                width: 100vw;
+                height: 100vh;
+                padding: 1rem;
+                gap: 1rem;
+                border-radius: 0;
+            }
+        }
+
+        .game-container:hover {
+            box-shadow: none;
+        }
+
+        /* Kaplumbağa (Mascot) Alanı */
+        .turtle-section {
+            flex: 0 0 25%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: transparent;
+            border-radius: 20px;
+            border: none;
+            position: relative;
+            transition: all 0.3s ease;
+            min-height: 100%;
+        }
+
+        @media (max-width: 1200px) {
+            .turtle-section {
+                flex: 0 0 30%;
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .turtle-section {
+                flex: 0 0 auto;
+                width: 100%;
+                height: 25%;
+                padding: 0.75rem;
+            }
+        }
+
+        .mascot-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            opacity: 0.15;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            background-image: none; 
+        }
+
+        .turtle-section::before {
+            display: none;
+        }
+
+        .turtle-section:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .turtle-container {
+            animation: swim 4s ease-in-out infinite;
+            position: relative;
+            padding: 0.5rem;
+            z-index: 1;
+            filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.12));
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.3); 
+            border-radius: 20px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+
+        .turtle-container svg,
+        .turtle-container img {
+            width: 100%;
+            height: auto;
+            max-width: 380px;
+            max-height: 320px;
+            object-fit: contain;
+        }
+
+        @media (max-width: 1200px) {
+            .turtle-container svg,
+            .turtle-container img {
+                max-width: 320px;
+                max-height: 260px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .turtle-container svg,
+            .turtle-container img {
+                max-width: 280px;
+                max-height: 220px;
+            }
+        }
+
+        @keyframes swim {
+            0%, 100% { 
+                transform: translateY(0px) translateX(0px) rotate(0deg) scale(clamp(0.4, 0.8, 1.2)); 
+            }
+            25% { 
+                transform: translateY(-15px) translateX(8px) rotate(2deg) scale(clamp(0.4, 0.8, 1.2)); 
+            }
+            50% { 
+                transform: translateY(0px) translateX(15px) rotate(0deg) scale(clamp(0.4, 0.8, 1.2)); 
+            }
+            75% { 
+                transform: translateY(15px) translateX(8px) rotate(-2deg) scale(clamp(0.4, 0.8, 1.2)); 
+            }
+        }
+
+        /* Kart Alanı */
+        .cards-section {
+            flex: 0 0 75%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            position: relative;
+            min-height: 100%;
+        }
+
+        @media (max-width: 1200px) {
+            .cards-section {
+                flex: 0 0 70%;
+                gap: 1.25rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .cards-section {
+                flex: 0 0 auto;
+                width: 100%;
+                height: 75%;
+                gap: 1rem;
+            }
+        }
+
+        .game-title {
+            text-align: center;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-title h1 {
+            background: linear-gradient(135deg, #FFD700 0%, #FF8C00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: clamp(1.8rem, 4vw, 3.5rem);
+            font-weight: 900;
+            margin: 0 0 0.75rem 0;
+            letter-spacing: -0.03em;
+            text-shadow: 0 4px 20px rgba(255, 140, 0, 0.3);
+            position: relative;
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        .game-title h1::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: clamp(40px, 8vw, 80px);
+            height: clamp(3px, 0.5vw, 5px);
+            background: linear-gradient(135deg, #FFD700 0%, #FF8C00 100%);
+            border-radius: 2px;
+            opacity: 0.6;
+        }
+
+        .game-title p {
+            color: #4a5568;
+            font-size: clamp(0.9rem, 2.5vw, 1.4rem);
+            font-weight: 600;
+            margin: 0;
+            opacity: 0.95;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        /* Başarı Pop-up Stilini Koruduk */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 31, 63, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        /* Ortak Pop-up/Splash İçerik Stili */
+        .popup-content {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border: none;
+            border-radius: 24px;
+            padding: clamp(24px, 6vw, 48px);
+            text-align: center;
+            max-width: clamp(300px, 90vw, 420px);
+            width: 90%;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.15);
+            animation: slideUp 0.8s ease; /* Splash'teki animasyonu buraya taşıdık */
+            position: relative;
+            z-index: 2001;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .popup-content h2 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            font-weight: 700;
+            margin: 0 0 16px 0;
+        }
+
+        .popup-content p {
+            color: #4a5568;
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            font-weight: 500;
+            margin: 0 0 32px 0;
+            line-height: 1.6;
+        }
+
+        .popup-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: clamp(12px, 3vw, 16px) clamp(24px, 6vw, 32px);
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        .popup-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Açılış Ekranı Stillleri */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* AÇILIŞ EKRANI ARKA PLAN GÖRSELİ BURADA TANIMLANDI */
+            background: url("uploaded:4162773.jpg-17ca927e-2ad3-4243-9490-53a5cfb4d7d1") center center / cover no-repeat fixed; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        /* Açılış ekranı içeriğini görselin üzerinde daha belirgin hale getir */
+        .splash-content {
+            /* Stil .popup-content sınıfından geliyor */
+            background: rgba(0, 0, 0, 0.4); /* Arka planı koyu ve şeffaf yapalım */
+            border-radius: 20px;
+            padding: clamp(20px, 5vw, 40px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            backdrop-filter: blur(5px);
+            text-align: center;
+            color: white;
+            animation: slideUp 0.8s ease;
+            position: relative;
+            z-index: 2001;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            
+            /* Splash için özel stil */
+            background: rgba(0, 0, 0, 0.4);
+            color: white;
+            padding: clamp(24px, 6vw, 48px);
+            max-width: clamp(300px, 90vw, 420px);
+            width: 90%;
+        }
+        
+        #splashGif, #successGif {
+            max-width: clamp(150px, 50vw, 250px);
+            max-height: clamp(150px, 50vh, 250px);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .splash-text {
+            color: white;
+            background: none;
+            -webkit-text-fill-color: white;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            margin-bottom: 20px;
+        }
+        
+        .splash-button {
+            margin-top: 20px; /* Butonu GIF'ten ayır */
+        }
+        
+        #speechIcon {
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            background: #FFD700;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 10px auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        #speechIcon:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Animasyonlar */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
+            }
+        }
+
+        @keyframes fastPulse {
+            0%, 100% {
+                transform: translateY(-2px) scale(1.05);
+            }
+            50% {
+                transform: translateY(-2px) scale(1.1);
+            }
+        }
+        
+        /* YENİ: Eşleşen Kart Sallanma Animasyonu */
+        @keyframes matchShake {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            20% { transform: translate(-3px, 3px) rotate(1deg) scale(1.05); }
+            40% { transform: translate(3px, -3px) rotate(-1deg) scale(1.05); }
+            60% { transform: translate(-3px, 3px) rotate(1deg) scale(1.05); }
+            80% { transform: translate(3px, -3px) rotate(-1deg) scale(1.05); }
+        }
+
+        /* Kart Tahtası */
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(120px, 1fr));
+            grid-template-rows: repeat(2, minmax(120px, 1fr));
+            gap: clamp(12px, 2vw, 24px);
+            justify-content: center;
+            align-content: center;
+            padding: clamp(1rem, 3vw, 2rem);
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            position: relative;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 800px;
+            aspect-ratio: 3/2;
+        }
+
+        @media (max-width: 1200px) {
+            .game-board {
+                max-width: 600px;
+                grid-template-columns: repeat(3, minmax(100px, 1fr));
+                grid-template-rows: repeat(2, minmax(100px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .game-board {
+                max-width: 90vw;
+                grid-template-columns: repeat(3, minmax(80px, 1fr));
+                grid-template-rows: repeat(2, minmax(80px, 1fr));
+            }
+        }
+
+        .game-board::before {
+            display: none;
+        }
+
+        .game-board:hover {
+            box-shadow: 0 12px 48px rgba(0,0,0,0.2);
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            min-width: 80px;
+            min-height: 80px;
+            aspect-ratio: 1;
+            background: transparent;
+            border-radius: clamp(10px, 2vw, 20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 clamp(6px, 1.5vw, 12px) clamp(18px, 4vw, 36px) rgba(102, 126, 234, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.2),
+                inset 0 clamp(1px, 0.3vw, 3px) 0 rgba(255, 255, 255, 0.25);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            z-index: 1;
+        }
+
+        /* Kart Görsel/SVG Stil Ayarları */
+        .card-image,
+        .card-back-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: clamp(6px, 1.5vw, 8px);
+            transition: all 0.3s ease;
+        }
+
+        /* Kart arka yüzü */
+        .card-back {
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow: 
+                0 4px 12px rgba(0, 0, 0, 0.35),
+                0 0 24px rgba(255, 255, 255, 0.45);
+            filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.35));
+            animation: pulse 3s ease-in-out infinite;
+            z-index: 2;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-back-image {
+            object-fit: cover;
+            width: 100%;
+            height: 100%;
+        }
+
+        .card-front {
+            display: none;
+            transform: scale(0.85);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.15));
+            z-index: 2;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            background: white;
+            border-radius: clamp(10px, 2vw, 20px);
+        }
+
+        .card.flipped .card-back {
+            display: none;
+        }
+
+        .card.flipped .card-front {
+            display: flex;
+            opacity: 1;
+            transform: scale(0.92);
+            filter: drop-shadow(0 8px 24px rgba(102, 126, 234, 0.2));
+        }
+
+        .card.matched .card-front {
+            opacity: 1;
+            transform: scale(0.95);
+            filter: drop-shadow(0 8px 24px rgba(72, 187, 120, 0.25));
+        }
+        
+        /* Eşleşen kartların sallanma animasyonu */
+        .card.matched {
+            animation: matchShake 0.6s ease-in-out 1;
+        }
+
+        /* Diğer stiller aynı kalıyor */
+
+        /* Accessibility improvements */
+        @media (prefers-reduced-motion: reduce) {
+            .card,
+            .turtle-container,
+            .card-back {
+                animation: none;
+                transition: none;
+            }
+        }
+    </style>
+</head>
+<body onbeforeunload="SCORM_CallLMSFinish();">
+    <main class="game-container">
+        <div class="mascot-background" id="mascotBackground"></div>
+        <div class="turtle-section">
+            <div class="turtle-container">
+                <!-- MASCOT GÖRSELİ GÜNCELLENDİ --><img src="uploaded:BAZ ÇİZİM 2.gif-397bec37-d2e8-4343-801b-c50676ae26b3" 
+                     alt="Kaplumbağa Maskot"
+                     onerror="this.onerror=null; this.src='https://placehold.co/380x320/90EE90/228B22?text=Maskot';" 
+                     style="width: 100%; height: auto; max-width: 380px; max-height: 320px; object-fit: contain;">
+            </div>
+        </div>
+        <div class="cards-section">
+            <div class="game-title">
+                <h1>Eşleştirme Oyunu</h1>
+                <p>Aynı görselleri eşleştir ve hafıza oyunu oyna! 🎯</p>
+            </div>
+            <div class="game-board" id="gameBoard">
+                <!-- Kartlar buraya yüklenecek --></div>
+        </div>
+        
+        <!-- Açılış Ekranı --><div class="splash-screen" id="splashScreen" style="display: none;">
+            <!-- Yeni .popup-content sınıfı eklendi -->
+            <div class="splash-content popup-content">
+                <!-- GIF ve Konuşma Alanı -->
+                <img id="splashGif" class="splash-image" src="" style="display: none;" onerror="this.style.display='none';" alt="Açılış GIF/Görseli">
+                
+                <div id="speechIcon" onclick="toggleSpeech()">
+                    🔊
+                </div>
+                
+                <div class="splash-text">Eşleştirme Oyununa Hoş Geldin!</div>
+                <button class="splash-button" onclick="closeSplash()">Oyuna Başla</button>
+            </div>
+        </div>
+
+        <!-- Başarı Pop-up --><div class="popup-overlay" id="successPopup">
+            <!-- Popup'ın ana kutusuna .popup-content sınıfı eklendi -->
+            <div class="popup-content">
+                <!-- BAŞARI GIF'i BURAYA EKLENECEK --><img id="successGif" class="splash-image" src="" style="display: none;" alt="Başarı GIF/Görseli">
+                <h2>🎉 Tebrikler!</h2>
+                <p>Tüm kartları başarıyla eşleştirdin!</p>
+                <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                    <button class="popup-button" onclick="playAgain()">Yeniden Oyna</button>
+                    <!-- "Açılış Ekranına Dön" butonu kaldırıldı --></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Web Audio API Context'i başlat (Tarayıcı gereksinimi)
+        let audioContext;
+        let backgroundMusicTimeout = null;
+        
+        function initAudioContext() {
+            if (!audioContext) {
+                try {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    console.error('Web Audio API desteklenmiyor:', e);
+                }
+            }
+        }
+
+        // Basit ses efektleri oynatıcı (kare dalga osilatör)
+        function playSound(freq, duration, type = 'square', volume = 0.5) {
+            if (!audioContext) {
+                initAudioContext();
+                if (!audioContext) return;
+            }
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.type = type; // 'square', 'sine', 'triangle'
+            oscillator.frequency.setValueAtTime(freq, audioContext.currentTime);
+
+            gainNode.gain.setValueAtTime(volume, audioContext.currentTime);
+            // Sesin hızlıca sönmesi (decay)
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        // ------------- YENİ SES VE GÖRSEL SABİT REFERANSLARI -------------
+        
+        // Açılış konuşma metni
+        const openingSpeechText = "Kartların üzerine tıklayarak görsellerin eşlerini bulunuz. Başarılar.";
+        
+        // Başarı/Alkış sesi için Base64 data (Örn: Kısa alkış sesi)
+        // Bu, doğrudan tarayıcıda çalınabilecek bir alkış sesinin yerine geçecek basit bir melodi/efekttir.
+        // Daha gerçekçi bir alkış efekti için frekanslar ayarlanabilir.
+        const applauseMelody = [
+            { freq: 1100, dur: 0.05 },
+            { freq: 1400, dur: 0.05 },
+            { freq: 1800, dur: 0.15 }
+        ];
+
+        // Varsayılan açılış müziği (Basit bir neşeli melodi)
+        const splashMusic = [
+            { freq: 523, dur: 0.15 }, // C5
+            { freq: 659, dur: 0.15 }, // E5
+            { freq: 784, dur: 0.25 }  // G5
+        ]; 
+        
+        // Yeni akıcı arka plan müziği (C-G-A-F akor dizisine dayalı)
+        const BACKGROUND_MUSIC_VOLUME = 0.08; 
+        const NOTE_GAP_SECONDS = 0.05; // Notalar arasi kisa bosluk
+        const backgroundMelody = [
+            { freq: 261.63, dur: 0.7, type: 'triangle' }, // C4
+            { freq: 196.00, dur: 0.7, type: 'triangle' }, // G3
+            { freq: 220.00, dur: 0.7, type: 'triangle' }, // A3
+            { freq: 174.61, dur: 0.7, type: 'triangle' }  // F3
+        ];
+        // Total loop duration hesaplanıyor
+        let backgroundMusicLoopDuration = 0;
+        backgroundMelody.forEach(note => {
+            backgroundMusicLoopDuration += note.dur + NOTE_GAP_SECONDS;
+        });
+
+        
+        // Varsayılan açılış GIF'i
+        const splashGifSrc = "uploaded:BAZ ÇİZİM 2.gif-397bec37-d2e8-4343-801b-c50676ae26b3";
+
+        // Varsayılan başarı GIF'i 
+        const successGifSrc = "https://placehold.co/250x250/FFD700/000000?text=TEBRIKLER+GIF";
+
+        // Neşeli melodi çalma fonksiyonu
+        function playMelody(notes, volume = 0.5) {
+            if (!audioContext) {
+                initAudioContext();
+                if (!audioContext) return;
+            }
+            let time = audioContext.currentTime;
+            notes.forEach(note => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(note.freq, time);
+
+                gainNode.gain.setValueAtTime(volume, time);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, time + note.dur);
+
+                oscillator.start(time);
+                oscillator.stop(time + note.dur);
+                
+                time += note.dur + 0.05; // Notalar arasına kısa duraklama
+            });
+        }
+        
+        // Arka plan müziği döngü fonksiyonu
+        function playBackgroundMusicLoop() {
+            if (!audioContext) {
+                initAudioContext();
+                if (!audioContext) return;
+            }
+
+            let currentTime = audioContext.currentTime;
+            
+            // Loop'u başlatmadan önce bir önceki zamanlayıcıyı temizle (güvenlik için)
+            if (backgroundMusicTimeout) clearTimeout(backgroundMusicTimeout);
+
+            backgroundMelody.forEach(note => {
+                // Play sound with short decay
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.type = note.type; 
+                oscillator.frequency.setValueAtTime(note.freq, currentTime);
+
+                gainNode.gain.setValueAtTime(BACKGROUND_MUSIC_VOLUME, currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, currentTime + note.dur);
+
+                oscillator.start(currentTime);
+                oscillator.stop(currentTime + note.dur);
+                
+                currentTime += note.dur + NOTE_GAP_SECONDS;
+            });
+
+            // Bir sonraki döngüyü, müzik bittikten hemen sonra başlat
+            backgroundMusicTimeout = setTimeout(playBackgroundMusicLoop, backgroundMusicLoopDuration * 1000);
+        }
+
+        function playBackgroundMusic() {
+            // Sadece tek bir döngünün çalıştığından emin olmak için
+            stopBackgroundMusic(); 
+            playBackgroundMusicLoop();
+        }
+
+        function stopBackgroundMusic() {
+            if (backgroundMusicTimeout) {
+                clearTimeout(backgroundMusicTimeout);
+                backgroundMusicTimeout = null;
+            }
+        }
+        
+        // TTS (Text-to-Speech) API çağrısı ile ses oynatma
+        async function playTts(text, voiceName = "Kore") {
+            const payload = {
+                contents: [{
+                    parts: [{ text: text }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: voiceName }
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+            
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+            // Basit bir retry mekanizması (exponential backoff)
+            for (let i = 0; i < 3; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API response status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const part = result?.candidates?.[0]?.content?.parts?.[0];
+                    const audioData = part?.inlineData?.data;
+                    const mimeType = part?.inlineData?.mimeType;
+
+                    if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                        const base64ToArrayBuffer = (base64) => {
+                            const binaryString = window.atob(base64);
+                            const len = binaryString.length;
+                            const bytes = new Uint8Array(len);
+                            for (let i = 0; i < len; i++) {
+                                bytes[i] = binaryString.charCodeAt(i);
+                            }
+                            return bytes.buffer;
+                        };
+
+                        const pcmToWav = (pcm16, sampleRate) => {
+                            const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+                            const view = new DataView(buffer);
+                            const writeString = (v) => { for (let i = 0; i < v.length; i++) view.setUint8(i, v.charCodeAt(i)); };
+
+                            writeString('RIFF'); view.setUint32(4, 36 + pcm16.length * 2, true);
+                            writeString('WAVE'); writeString('fmt '); view.setUint32(16, 16, true);
+                            view.setUint16(20, 1, true); // Type: PCM
+                            view.setUint16(22, 1, true); // Channels: 1
+                            view.setUint32(24, sampleRate, true); // Sample Rate
+                            view.setUint32(28, sampleRate * 2, true); // Byte Rate
+                            view.setUint16(32, 2, true); // Block Align
+                            view.setUint16(34, 16, true); // Bits per sample
+                            writeString('data'); view.setUint32(40, pcm16.length * 2, true);
+
+                            let offset = 44;
+                            for (let i = 0; i < pcm16.length; i++) {
+                                view.setInt16(offset, pcm16[i], true);
+                                offset += 2;
+                            }
+                            return new Blob([buffer], { type: 'audio/wav' });
+                        };
+
+                        const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                        const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1], 10) : 16000;
+                        
+                        const pcmData = base64ToArrayBuffer(audioData);
+                        const pcm16 = new Int16Array(pcmData);
+                        const wavBlob = pcmToWav(pcm16, sampleRate);
+                        const audioUrl = URL.createObjectURL(wavBlob);
+                        
+                        const audio = new Audio(audioUrl);
+                        audio.play().catch(e => console.log('TTS ses çalınamadı:', e));
+                        return; // Başarılı
+                    }
+                } catch (error) {
+                    console.error('TTS hatası:', error);
+                    // Exponential backoff bekleme
+                    const delay = Math.pow(2, i) * 1000;
+                    if (i < 2) await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+            console.error("TTS: 3 denemeden sonra başarısız oldu.");
+        }
+        
+        // Kullanıcı butona tıkladığında veya otomatik olarak TTS'yi oynatır
+        function toggleSpeech() {
+            initAudioContext(); // Kullanıcı etkileşimiyle başlat
+            playTts(openingSpeechText, "Kore");
+        }
+
+        // -------------------------------------------------------------
+
+
+        // SCORM 1.2 API Wrapper (Basitleştirilmiş Versiyon)
+        const SCORM = {
+            API: null,
+            isConnected: false,
+            LMSInitialize: function() {
+                if (this.isConnected) return true;
+                
+                let findAPI = window;
+                while (findAPI.API === null && findAPI.parent != null && findAPI.parent != findAPI) {
+                    findAPI = findAPI.parent;
+                }
+                this.API = findAPI.API_1484_11 || findAPI.API; // SCORM 2004 veya 1.2
+                
+                if (this.API && typeof this.API.LMSInitialize === 'function') {
+                    const result = this.API.LMSInitialize("");
+                    this.isConnected = (result === "true" || result === true);
+                    if (this.isConnected) {
+                        console.log("SCORM: Bağlantı Başarılı. Initialize Edildi.");
+                        this.LMSSetValue('cmi.core.lesson_status', 'incomplete');
+                        this.LMSCommit();
+                    } else {
+                        console.error("SCORM: LMSInitialize Başarısız.");
+                    }
+                    return this.isConnected;
+                }
+                console.warn("SCORM: LMS API bulunamadı. Çevrimdışı/Simülasyon modunda çalışılıyor.");
+                return false;
+            },
+            LMSSetValue: function(element, value) {
+                if (!this.isConnected || !this.API || typeof this.API.LMSSetValue !== 'function') return false;
+                const result = this.API.LMSSetValue(element, value);
+                return (result === "true" || result === true);
+            },
+            LMSCommit: function() {
+                if (!this.isConnected || !this.API || typeof this.API.LMSCommit !== 'function') return false;
+                const result = this.API.LMSCommit("");
+                return (result === "true" || result === true);
+            },
+            LMSFinish: function() {
+                if (!this.isConnected || !this.API || typeof this.API.LMSFinish !== 'function') return false;
+                const result = this.API.LMSFinish("");
+                this.isConnected = false;
+                return (result === "true" || result === true);
+            }
+        };
+
+        // SCORM Entegrasyon Fonksiyonları
+        function SCORM_CallLMSInitialize() {
+            SCORM.LMSInitialize(); 
+        }
+
+        function SCORM_CallLMSFinish() {
+            if (SCORM.isConnected) {
+                SCORM.LMSCommit();
+                SCORM.LMSFinish();
+                console.log("SCORM: Finish ve Commit çağrıldı.");
+            }
+        }
+
+        function SCORM_SetGameScore(score, max_score) {
+            if (SCORM.isConnected) {
+                SCORM.LMSSetValue('cmi.core.score.raw', score.toString()); 
+                SCORM.LMSSetValue('cmi.core.score.max', max_score.toString()); 
+                SCORM.LMSCommit();
+            }
+        }
+
+        function SCORM_SetGameCompleted() {
+            if (SCORM.isConnected) {
+                SCORM.LMSSetValue('cmi.core.lesson_status', 'completed');
+                SCORM.LMSCommit();
+            }
+        }
+        
+        // Oyun değişkenleri
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let moves = 0;
+        let gameStarted = false;
+        
+        // KART GÖRSELLERİ: 1.png, 2.png, 3.png
+        const originalAnimals = [
+            {
+                name: 'cocuk_okul',
+                src: "uploaded:1.png-f716f015-d684-4da7-a346-d2d5572773d6",
+                content: `<img src="uploaded:1.png-f716f015-d684-4da7-a346-d2d5572773d6" class="card-image" onerror="this.src='https://placehold.co/100x100/f716f0/ffffff?text=1.png';">`
+            },
+            {
+                name: 'cocuk_uyku',
+                src: "uploaded:2.png-fcd7bce0-c46b-4fd1-84c9-4e880576571e",
+                content: `<img src="uploaded:2.png-fcd7bce0-c46b-4fd1-84c9-4e880576571e" class="card-image" onerror="this.src='https://placehold.co/100x100/fcd7bc/ffffff?text=2.png';">`
+            },
+            {
+                name: 'kiz_kedi',
+                src: "uploaded:3.png-33656f41-073b-42cb-b6e3-1054c0a18b5b",
+                content: `<img src="uploaded:3.png-33656f41-073b-42cb-b6e3-1054c0a18b5b" class="card-image" onerror="this.src='https://placehold.co/100x100/33656f/ffffff?text=3.png';">`
+            }
+        ];
+        
+        // KART ARKA YÜZÜ: arka1.png
+        const cardBackImageSrc = "uploaded:arka1.png-4340a6c4-f3c6-4b5d-9abf-b77a12aa93d9";
+        
+        let animals = [...originalAnimals];
+        
+        // Yardımcı fonksiyonlar (basitleştirildi)
+        function showMessage(text) {
+            const message = document.createElement('div');
+            message.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 16px 24px;
+                border-radius: 12px;
+                font-weight: 600;
+                box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+            `;
+            message.innerHTML = text;
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.remove();
+            }, 3000);
+        }
+
+        function shuffle(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function createBoard() {
+            const board = document.getElementById('gameBoard');
+            if (!board) {
+                console.error('Oyun tahtası bulunamadı!');
+                return;
+            }
+            
+            board.innerHTML = '';
+            
+            const cardPairs = [];
+            animals.forEach((animal, animalIndex) => {
+                // Her görselden 2 kart oluştur
+                cardPairs.push({
+                    id: `${animal.name}_1`,
+                    animalType: animal.name,
+                    animalIndex: animalIndex,
+                    content: animal.content
+                });
+                cardPairs.push({
+                    id: `${animal.name}_2`, 
+                    animalType: animal.name,
+                    animalIndex: animalIndex,
+                    content: animal.content
+                });
+            });
+            
+            // Kartları karıştır
+            const shuffledCards = shuffle(cardPairs);
+
+            shuffledCards.forEach((cardData, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.animalType = cardData.animalType;
+                card.dataset.animalIndex = cardData.animalIndex;
+                card.dataset.cardId = cardData.id;
+                card.dataset.index = index;
+                
+                // Kart arka yüzü (arka1.png)
+                const cardBackContent = `<img src="${cardBackImageSrc}" class="card-back-image" onerror="this.src='https://placehold.co/100x100/4a5568/ffffff?text=ARKA';" alt="Card Back">`;
+                
+                card.innerHTML = `
+                    <div class="card-back">${cardBackContent}</div>
+                    <div class="card-front">${cardData.content}</div>
+                `;
+                
+                card.addEventListener('click', flipCard);
+                board.appendChild(card);
+            });
+        }
+
+        function flipCard(event) {
+            // Ses için AudioContext başlat
+            initAudioContext(); 
+
+            const card = event.currentTarget;
+            
+            if (card.classList.contains('flipped') || 
+                card.classList.contains('matched') || 
+                flippedCards.length >= 2) {
+                return;
+            }
+
+            if (!gameStarted) {
+                startGame();
+            }
+
+            // KART ÇEVİRME SESİ (Daha şeker)
+            // Yüksek frekans, yumuşak sinüs dalgası
+            playSound(600, 0.1, 'sine', 0.8);
+
+            card.classList.add('flipped');
+            flippedCards.push(card);
+            
+            if (flippedCards.length === 2) {
+                moves++;
+                // SCORM: Oyun ilerlemesini kaydet
+                const completionPercentage = Math.floor((matchedPairs / animals.length) * 100);
+                SCORM.LMSSetValue('cmi.core.lesson_location', `Moves:${moves},Progress:${completionPercentage}%`);
+                SCORM.LMSCommit();
+
+                setTimeout(checkMatch, 1000);
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+            
+            if (card1.dataset.cardId === card2.dataset.cardId) {
+                card2.classList.remove('flipped');
+                flippedCards.pop(); 
+                return;
+            }
+            
+            if (card1.dataset.animalType === card2.dataset.animalType) {
+                // Eşleşme var
+                
+                // EŞLEŞME (BAŞARI) SESİ (Neşeli Ding-Dong)
+                // İki farklı kademede başarı sesi çal
+                playSound(700, 0.15, 'sine', 0.6); // Yüksek ton
+                setTimeout(() => {
+                    playSound(1050, 0.15, 'sine', 0.6); // Daha yüksek ton
+                }, 100);
+                
+                // Kartlara animasyon sınıfını ekle
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                
+                matchedPairs++;
+                
+                if (matchedPairs === animals.length) {
+                    endGame();
+                }
+                
+                // Animasyon bittikten sonra eşleşmiş kartları kaldır/pasifize et
+                // matchShake 0.6s sürdüğü için 700ms sonra kaldırıyoruz.
+                setTimeout(() => {
+                    // Kalıcı olarak görünmez veya devre dışı bırakılabilir. 
+                    // Bu örnekte sadece pasif bırakıyoruz.
+                    card1.style.pointerEvents = 'none';
+                    card2.style.pointerEvents = 'none';
+                    // İstenirse kartların opacity değeri düşürülebilir: card1.style.opacity = 0.5;
+                }, 700); 
+
+            } else {
+                // Eşleşme yok - kartları geri çevir
+                // UYARI SESİ (Yumuşak Boing)
+                playSound(160, 0.4, 'sine', 0.7); // Hata/Uyarý tonu (daha yuvarlak)
+
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                }, 500);
+            }
+
+            flippedCards = [];
+        }
+
+        function startGame() {
+            gameStarted = true;
+            // SCORM: Oyuna başlarken Initialize et
+            SCORM_CallLMSInitialize(); 
+        }
+
+        function endGame() {
+            // SCORM: Oyunu bitir ve sonucu kaydet
+            const totalCards = animals.length;
+            const perfectMoves = totalCards; // 3 çift = 3 hamle
+            
+            // Puan hesaplama: 100 - (Gerçek Hamle Sayısı - Mükemmel Hamle Sayısı) * 10
+            // Minimum 0 puan, maksimum 100 puan.
+            let score = 100 - Math.max(0, moves - perfectMoves) * 10;
+            score = Math.max(0, score); 
+            
+            SCORM_SetGameScore(score, 100);
+            SCORM_SetGameCompleted(); 
+            
+            // Arka plan müziğini durdur
+            stopBackgroundMusic();
+
+            // Başarı GIF'ini göster
+            document.getElementById('successGif').src = successGifSrc;
+            document.getElementById('successGif').style.display = 'block';
+
+            // BAŞARI ALKIŞ SESİ
+            playMelody(applauseMelody, 0.7);
+
+            setTimeout(() => {
+                document.getElementById('successPopup').style.display = 'flex';
+            }, 500);
+        }
+
+        function returnToSplash() {
+            // SCORM: Splash'e dönerken durumu kaydet
+            SCORM_CallLMSFinish();
+            resetGame();
+            
+            setTimeout(() => {
+                showSplashScreen();
+            }, 300);
+        }
+
+        function playAgain() {
+            document.getElementById('successPopup').style.display = 'none';
+            // Başarı GIF'ini gizle
+            document.getElementById('successGif').style.display = 'none'; 
+            
+            // SCORM: Tekrar oynanacaksa, mevcut oturumu bitir
+            SCORM_CallLMSFinish();
+            resetGame();
+        }
+
+        function resetGame() {
+            flippedCards = [];
+            matchedPairs = 0;
+            moves = 0;
+            gameStarted = false;
+            // Arka plan müziğini durdur
+            stopBackgroundMusic();
+            createBoard();
+        }
+
+        function showSplashScreen() {
+            const splashScreen = document.getElementById('splashScreen');
+            
+            // Açılış GIF'ini göster
+            document.getElementById('splashGif').src = splashGifSrc;
+            document.getElementById('splashGif').style.display = 'block';
+            
+            // Açılış ekranını göster
+            splashScreen.style.display = 'flex';
+            
+            // TTS mesajını otomatik olarak sesli oku
+            toggleSpeech(); 
+        }
+
+        function closeSplash() {
+            const splashScreen = document.getElementById('splashScreen');
+            splashScreen.style.animation = 'fadeOut 0.5s ease';
+            
+            // OYUN MÜZİĞİNİ BAŞLAT
+            playBackgroundMusic();
+            
+            setTimeout(() => {
+                splashScreen.style.display = 'none';
+                splashScreen.style.animation = '';
+                
+                // Açılış GIF'ini gizle
+                document.getElementById('splashGif').style.display = 'none';
+                
+                startGameSequence();
+            }, 500);
+        }
+
+        function startGameSequence() {
+            // Maskot pozisyonu her zaman sol
+            const turtleSection = document.querySelector('.turtle-section');
+            turtleSection.style.transform = 'translateX(-100%)';
+            turtleSection.style.transition = 'transform 1s ease-out';
+            
+            setTimeout(() => {
+                turtleSection.style.transform = 'translateX(0)';
+            }, 100);
+        }
+
+        // Oyun başlatma
+        document.addEventListener('DOMContentLoaded', function() {
+            // Varsayılan animals dizisini ayarla
+            animals.splice(0, animals.length, ...originalAnimals);
+            
+            // Oyun tahtasını oluştur
+            createBoard();
+            
+            // Açılış ekranını göster
+            showSplashScreen();
+            
+            // Maskot pozisyonunu her zaman sola ayarla
+            const gameContainer = document.querySelector('.game-container');
+            const turtleSection = document.querySelector('.turtle-section');
+            const cardsSection = document.querySelector('.cards-section');
+            gameContainer.style.flexDirection = 'row';
+            turtleSection.style.order = '1';
+            cardsSection.style.order = '2';
+
+            // SCORM: Pencere yüklendiğinde başlat (Bazı LMS'ler için daha uygun)
+            window.onload = SCORM_CallLMSInitialize;
+        });
+
+    </script>
+</body>
+</html>
